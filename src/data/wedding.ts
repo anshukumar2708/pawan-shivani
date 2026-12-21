@@ -20,7 +20,7 @@ import type { WeddingData } from "@/types/wedding";
  *   ceremonies/  - one real photograph per ceremony card (`events`), free stock
  *                  photos from Pexels (pexels.com/license: free to use, no credit
  *                  required), cropped to 4:3. Pexels photo ids: ganesh-sthapana
- *                  39646234, sakdi-rakhi 30706027, chaak 1102292, bhaat 40447568,
+ *                  39646234, sakdi-rakhi 30706027, chaak 12214941, bhaat 40447568,
  *                  sangeet 35328204, tilak 37348779, shubh-vivah 28210860.
  *
  * The hidden sections (story, family, venues) have no photographs of their
@@ -201,7 +201,7 @@ export const weddingData: WeddingData = {
       theme: "haldi",
       icon: "🏺",
       image: photo("ceremonies/chaak.jpg"),
-      alt: "A potter shaping an earthen pot on his wheel",
+      alt: "Women in festive sarees carrying marigold-decked kalash pots on their heads",
       focus: "50% 50%",
       calendar: true,
     },
