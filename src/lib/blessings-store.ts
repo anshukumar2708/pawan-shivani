@@ -1,11 +1,17 @@
-import { MongoClient, type Collection } from "mongodb";
+import { randomUUID } from "node:crypto";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import path from "node:path";
 
 /**
- * Storage for the Blessings Wall, in MongoDB. Server-only.
+ * Storage for the Blessings Wall: a JSON file on the server's disk. Server-only.
  *
- * Needs `MONGODB_URI` (and optionally `MONGODB_DB`, default "wedding") — in
- * `.env.local` for development and in the host's environment variables for
- * the live site.
+ * Every blessing is kept in `data/blessings.json` (override the location with
+ * `BLESSINGS_FILE`). The file is created on the first blessing if it is
+ * missing, and can be opened, edited or cleared by hand - it is plain JSON.
+ *
+ * This needs a server with a writable, lasting disk: `next dev`, or
+ * `next start` on your own machine or a VPS. Serverless hosts such as Vercel
+ * have a read-only filesystem, so blessings cannot be saved there.
  */
 
 export interface Blessing {
@@ -16,72 +22,56 @@ export interface Blessing {
   createdAt: string;
 }
 
-interface BlessingDoc {
-  name: string;
-  message: string;
-  createdAt: Date;
+interface StoredBlessing extends Blessing {
   /** Hashed visitor key, used only for rate limiting. Never sent to clients. */
   clientKey: string;
 }
 
-const DB_NAME = process.env.MONGODB_DB || "wedding";
-const COLLECTION = "blessings";
+const FILE = path.resolve(process.env.BLESSINGS_FILE || path.join(process.cwd(), "data", "blessings.json"));
+
+/** Oldest first, as stored. A missing file means no blessings yet. */
+async function readAll(): Promise<StoredBlessing[]> {
+  try {
+    const parsed: unknown = JSON.parse(await readFile(FILE, "utf8"));
+    return Array.isArray(parsed) ? (parsed as StoredBlessing[]) : [];
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+}
 
 /**
- * One client per server process. In development the module is re-evaluated on
- * every hot reload, so the promise is parked on `globalThis` to avoid opening
- * a new connection pool each time.
+ * Writes go to a temporary file that then replaces the real one, so a crash
+ * mid-write can never leave half a file behind.
  */
-const globalForMongo = globalThis as typeof globalThis & {
-  _blessingsMongo?: Promise<Collection<BlessingDoc>>;
-};
+async function writeAll(blessings: StoredBlessing[]): Promise<void> {
+  await mkdir(path.dirname(FILE), { recursive: true });
+  const temp = `${FILE}.${process.pid}.tmp`;
+  await writeFile(temp, `${JSON.stringify(blessings, null, 2)}\n`, "utf8");
+  await rename(temp, FILE);
+}
 
-function collection(): Promise<Collection<BlessingDoc>> {
-  if (!globalForMongo._blessingsMongo) {
-    const uri = process.env.MONGODB_URI;
-    if (!uri) {
-      return Promise.reject(new Error("MONGODB_URI is not set"));
-    }
+/**
+ * Writes run one at a time, so two guests posting together cannot overwrite
+ * each other's blessing. Parked on `globalThis` so hot reloads in development
+ * keep sharing one queue.
+ */
+const globalForStore = globalThis as typeof globalThis & { _blessingsQueue?: Promise<unknown> };
 
-    globalForMongo._blessingsMongo = (async () => {
-      // Short timeouts: the driver's default is to keep retrying for 30s, which
-      // left the wall's loading placeholders spinning when the server could
-      // not reach Atlas (e.g. its IP missing from Network Access). Failing in
-      // a few seconds lets the page show an error with a "Try again" button.
-      const client = await new MongoClient(uri, {
-        appName: "pranjal-weds-shriya",
-        serverSelectionTimeoutMS: 6000,
-        connectTimeoutMS: 6000,
-      }).connect();
-      const blessings = client.db(DB_NAME).collection<BlessingDoc>(COLLECTION);
-      await Promise.all([
-        blessings.createIndex({ createdAt: -1 }),
-        blessings.createIndex({ clientKey: 1, createdAt: -1 }),
-      ]);
-      return blessings;
-    })().catch((error) => {
-      // Don't cache a failed connection — let the next request retry.
-      globalForMongo._blessingsMongo = undefined;
-      throw error;
-    });
-  }
-  return globalForMongo._blessingsMongo;
+function serialized<T>(task: () => Promise<T>): Promise<T> {
+  const run = (globalForStore._blessingsQueue ?? Promise.resolve()).then(task, task);
+  // Keep the queue alive after a failure; the caller still sees the error.
+  globalForStore._blessingsQueue = run.catch(() => undefined);
+  return run;
 }
 
 /** Newest first. */
 export async function listBlessings(limit = 200): Promise<Blessing[]> {
-  const docs = await (await collection())
-    .find({}, { projection: { clientKey: 0 } })
-    .sort({ createdAt: -1 })
-    .limit(limit)
-    .toArray();
-
-  return docs.map((doc) => ({
-    id: doc._id.toHexString(),
-    name: doc.name,
-    message: doc.message,
-    createdAt: doc.createdAt.toISOString(),
-  }));
+  const all = await readAll();
+  return all
+    .slice(-limit)
+    .reverse()
+    .map(({ id, name, message, createdAt }) => ({ id, name, message, createdAt }));
 }
 
 export async function addBlessing(
@@ -89,14 +79,20 @@ export async function addBlessing(
   message: string,
   clientKey: string,
 ): Promise<Blessing> {
-  const createdAt = new Date();
-  const { insertedId } = await (await collection()).insertOne({ name, message, createdAt, clientKey });
-  return { id: insertedId.toHexString(), name, message, createdAt: createdAt.toISOString() };
+  const blessing: Blessing = { id: randomUUID(), name, message, createdAt: new Date().toISOString() };
+  await serialized(async () => {
+    const all = await readAll();
+    all.push({ ...blessing, clientKey });
+    await writeAll(all);
+  });
+  return blessing;
 }
 
 /** Allows `limit` blessings per `windowSeconds` from one visitor key. */
 export async function allowPost(clientKey: string, limit = 5, windowSeconds = 600): Promise<boolean> {
-  const since = new Date(Date.now() - windowSeconds * 1000);
-  const recent = await (await collection()).countDocuments({ clientKey, createdAt: { $gte: since } });
+  const since = Date.now() - windowSeconds * 1000;
+  const recent = (await readAll()).filter(
+    (entry) => entry.clientKey === clientKey && Date.parse(entry.createdAt) >= since,
+  ).length;
   return recent < limit;
 }
