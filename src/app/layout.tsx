@@ -56,7 +56,7 @@ const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
  * bump `?v=` here and in page.tsx - WhatsApp,
  * Facebook and others cache previews by image URL.
  */
-const SHARE_IMAGE_PATH = "/og-image.jpg?v=2";
+const SHARE_IMAGE_PATH = "/og-image.jpg?v=3";
 
 const shareImage = {
   url: SHARE_IMAGE_PATH,

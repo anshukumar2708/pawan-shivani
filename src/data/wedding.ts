@@ -47,7 +47,7 @@ const VENUE_ADDRESS = "Kohka, Tilda Newra, Dist. Raipur, Chhattisgarh";
 const VENUE_MAP_QUERY = "Agrasen Bhavan, Kohka, Tilda Newra, Raipur, Chhattisgarh";
 
 export const weddingData: WeddingData = {
-  hashtag: "#PavanWedsShivani",
+  hashtag: "#PawanWedsShivani",
   dateRange: "19 January 2027",
   // The Shubh Vivah (Panigrahan), 5:00 PM.
   countdownTarget: "2027-01-19T17:00:00+05:30",
@@ -56,45 +56,45 @@ export const weddingData: WeddingData = {
     // `\n` splits it over two lines on the invitation card.
     "invite you and your family to their son's wedding\nYou all are cordially invited",
   finalInvitationMessage:
-    "Bound by the thread of trust and affection, Pavan and Shivani begin their new life together. We warmly invite you and your family to bless them.",
+    "Bound by the thread of trust and affection, Pawan and Shivani begin their new life together. We warmly invite you and your family to bless them.",
 
   groom: {
-    name: "Pavan Saidawat",
-    shortName: "Pavan",
+    name: "Pawan Saidawat",
+    shortName: "Pawan",
     title: "The Groom",
     father: "Gopal Chand Saidawat",
     mother: "Usha Saidawat",
     // "स्व." on the printed card is rendered as "Late".
     grandparents: "Late Shri Awadhbihari Ji & Late Smt. Dulari Devi Saidawat",
     address: "Parshuram Chowk, Bazar Para, Newra-Tilda, Dist. Raipur, Chhattisgarh – 493114",
-    bio: "Pavan, the only son of the Saidawat family of Tilda Newra, is the pride of his parents and the whole world of his three sisters.",
+    bio: "Pawan, the only son of the Saidawat family of Tilda Newra, is the pride of his parents and the whole world of his three sisters.",
     // Solo crops cut from image1.jpeg: a square headshot for the round
     // portrait, and a 3:4 portrait for the large frame of his collage.
     image: photo("couple/groom-portrait.jpg"),
-    alt: "Portrait of Pavan Saidawat in a white shirt with a red tilak",
+    alt: "Portrait of Pawan Saidawat in a white shirt with a red tilak",
     focus: "50% 50%",
     gallery: [
       {
         src: photo("couple/groom.jpg"),
-        alt: "Pavan Saidawat in a white shirt, smiling",
+        alt: "Pawan Saidawat in a white shirt, smiling",
         caption: "The Groom",
         focus: "50% 30%",
       },
       {
         src: photo("couple/image5.jpeg"),
-        alt: "Black-and-white portrait of Pavan smiling down as he holds Shivani's hand",
+        alt: "Black-and-white portrait of Pawan smiling down as he holds Shivani's hand",
         caption: "Hand in Hand",
         focus: "40% 30%",
       },
       {
         src: photo("couple/image3.jpeg"),
-        alt: "Pavan and Shivani seated together on a sofa",
+        alt: "Pawan and Shivani seated together on a sofa",
         caption: "Side by Side",
         focus: "57% 30%",
       },
       {
         src: photo("couple/image2.jpeg"),
-        alt: "Pavan handing Shivani a bouquet of red roses",
+        alt: "Pawan handing Shivani a bouquet of red roses",
         caption: "Roses & Promises",
         focus: "60% 30%",
       },
@@ -123,19 +123,19 @@ export const weddingData: WeddingData = {
       },
       {
         src: photo("couple/image6.jpeg"),
-        alt: "Black-and-white portrait of Shivani smiling up at Pavan as they hold hands",
+        alt: "Black-and-white portrait of Shivani smiling up at Pawan as they hold hands",
         caption: "Hand in Hand",
         focus: "70% 30%",
       },
       {
         src: photo("couple/image4.jpeg"),
-        alt: "Shivani and Pavan seated together on a sofa",
+        alt: "Shivani and Pawan seated together on a sofa",
         caption: "Quiet Moments",
         focus: "30% 30%",
       },
       {
         src: photo("couple/image1.jpeg"),
-        alt: "Shivani in a blue saree holding a basket of chocolates with Pavan",
+        alt: "Shivani in a blue saree holding a basket of chocolates with Pawan",
         caption: "Sweet Beginnings",
         focus: "25% 30%",
       },
@@ -270,7 +270,7 @@ export const weddingData: WeddingData = {
       address: VENUE_ADDRESS,
       mapQuery: VENUE_MAP_QUERY,
       description:
-        "Panigrahan: Pavan and Shivani take the sacred pheras around the holy fire.",
+        "Panigrahan: Pawan and Shivani take the sacred pheras around the holy fire.",
       theme: "barat",
       icon: "🔥",
       image: photo("ceremonies/shubh-vivah.jpg"),
@@ -308,7 +308,7 @@ export const weddingData: WeddingData = {
         "With the blessings of the Kuldevi and our ancestors, the Saidawat and Purohit families came together.",
       icon: "🏡",
       image: photo("couple/image1.jpeg"),
-      alt: "Pavan and Shivani holding a basket of chocolates together",
+      alt: "Pawan and Shivani holding a basket of chocolates together",
       focus: "50% 30%",
     },
     {
@@ -318,7 +318,7 @@ export const weddingData: WeddingData = {
       description: "A bouquet of red roses and two smiles that said everything.",
       icon: "🌹",
       image: photo("couple/image2.jpeg"),
-      alt: "Pavan handing Shivani a bouquet of red roses",
+      alt: "Pawan handing Shivani a bouquet of red roses",
       focus: "50% 30%",
     },
     {
@@ -447,37 +447,37 @@ export const weddingData: WeddingData = {
   banner: [
     {
       src: photo("couple/image5.jpeg"),
-      alt: "Black-and-white portrait of Pavan and Shivani holding hands",
+      alt: "Black-and-white portrait of Pawan and Shivani holding hands",
       focus: "50% 50%",
       focusMobile: "50% 35%",
     },
     {
       src: photo("couple/image2.jpeg"),
-      alt: "Pavan Saidawat handing Shivani Purohit a bouquet of red roses",
+      alt: "Pawan Saidawat handing Shivani Purohit a bouquet of red roses",
       focus: "50% 50%",
       focusMobile: "50% 35%",
     },
     {
       src: photo("couple/image6.jpeg"),
-      alt: "Black-and-white portrait of Shivani smiling up at Pavan",
+      alt: "Black-and-white portrait of Shivani smiling up at Pawan",
       focus: "50% 50%",
       focusMobile: "50% 35%",
     },
     {
       src: photo("couple/image1.jpeg"),
-      alt: "Pavan and Shivani holding a basket of chocolates together",
+      alt: "Pawan and Shivani holding a basket of chocolates together",
       focus: "50% 50%",
       focusMobile: "50% 35%",
     },
     {
       src: photo("couple/image3.jpeg"),
-      alt: "Pavan and Shivani seated together on a sofa",
+      alt: "Pawan and Shivani seated together on a sofa",
       focus: "50% 50%",
       focusMobile: "50% 35%",
     },
     {
       src: photo("couple/image4.jpeg"),
-      alt: "Shivani and Pavan seated together on a sofa",
+      alt: "Shivani and Pawan seated together on a sofa",
       focus: "50% 50%",
       focusMobile: "50% 35%",
     },
@@ -486,39 +486,39 @@ export const weddingData: WeddingData = {
   gallery: [
     {
       src: photo("couple/image5.jpeg"),
-      alt: "Black-and-white portrait of Pavan and Shivani holding hands",
+      alt: "Black-and-white portrait of Pawan and Shivani holding hands",
       caption: "Hand in Hand",
       tall: true,
       focus: "50% 30%",
     },
     {
       src: photo("couple/image2.jpeg"),
-      alt: "Pavan Saidawat handing Shivani Purohit a bouquet of red roses",
+      alt: "Pawan Saidawat handing Shivani Purohit a bouquet of red roses",
       caption: "Roses & Promises",
       focus: "50% 30%",
     },
     {
       src: photo("couple/image6.jpeg"),
-      alt: "Black-and-white portrait of Shivani smiling up at Pavan",
+      alt: "Black-and-white portrait of Shivani smiling up at Pawan",
       caption: "Forever Yours",
       tall: true,
       focus: "50% 30%",
     },
     {
       src: photo("couple/image1.jpeg"),
-      alt: "Pavan and Shivani holding a basket of chocolates together",
+      alt: "Pawan and Shivani holding a basket of chocolates together",
       caption: "Sweet Beginnings",
       focus: "50% 30%",
     },
     {
       src: photo("couple/image3.jpeg"),
-      alt: "Pavan and Shivani seated together on a sofa",
+      alt: "Pawan and Shivani seated together on a sofa",
       caption: "Side by Side",
       focus: "50% 30%",
     },
     {
       src: photo("couple/image4.jpeg"),
-      alt: "Shivani and Pavan seated together on a sofa",
+      alt: "Shivani and Pawan seated together on a sofa",
       caption: "Quiet Moments",
       focus: "50% 30%",
     },
