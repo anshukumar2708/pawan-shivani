@@ -143,19 +143,11 @@ export interface Venue {
 }
 
 export interface BannerSlide {
+  /** Portrait 3:4 photo, shown on portrait screens (phones). */
   src: string;
+  /** Landscape 3:2 version, shown on landscape screens (laptops, desktops). */
+  srcWide: string;
   alt: string;
-  /**
-   * CSS `object-position` placing the whole (uncropped) photo on wide screens,
-   * where it may leave a gap at the sides. Omit for the centre.
-   */
-  focus?: string;
-  /**
-   * `object-position` for portrait screens (phones), where the uncropped photo
-   * leaves room above and below it. Lift it (e.g. `"50% 35%"`) so the title
-   * sits beneath the couple rather than across them. Falls back to `focus`.
-   */
-  focusMobile?: string;
 }
 
 export interface FamilyGroup {

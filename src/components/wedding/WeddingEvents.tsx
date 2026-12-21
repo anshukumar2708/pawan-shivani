@@ -55,13 +55,15 @@ const THEMES: Record<EventTheme, ThemeStyle> = {
     overlay: "from-royal-600/50 via-rose-pink-500/10 to-transparent",
     motif: "🎶 ✦ 💃 ✦ 🎶",
   },
+  // The wedding itself (Shubh Vivah): the dark maroon-and-gold card, with
+  // "The Big Day" ribbon, so it stands out from the ceremonies before it.
   barat: {
     surface:
-      "bg-gradient-to-br from-royal-500/15 via-cream-100 to-rose-pink-200/60 border-royal-500/45",
-    badge: "bg-gradient-to-r from-royal-600 to-maroon-700 text-cream-100",
-    accent: "text-royal-600",
-    overlay: "from-maroon-800/55 via-royal-500/15 to-transparent",
-    motif: "🥁 ✦ 🎺 ✦ 🐎",
+      "bg-gradient-to-br from-maroon-800 via-maroon-700 to-maroon-900 border-gold-500/60 ring-2 ring-gold-400/40",
+    badge: "bg-gradient-to-r from-gold-500 to-gold-300 text-maroon-900",
+    accent: "text-gold-300",
+    overlay: "from-maroon-900/70 via-maroon-800/20 to-transparent",
+    motif: "🪔 ✦ 🔥 ✦ 🪔",
   },
   reception: {
     surface:
@@ -85,7 +87,7 @@ function EventCard({
   brideName: string;
 }) {
   const theme = THEMES[event.theme];
-  const dark = event.theme === "reception";
+  const dark = event.theme === "reception" || event.theme === "barat";
   const highlight = event.theme === "barat";
 
   return (
@@ -95,7 +97,7 @@ function EventCard({
         className={`group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border shadow-petal transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_40px_80px_-40px_rgba(107,15,26,0.8)] ${theme.surface}`}
       >
         {highlight ? (
-          <span className="absolute top-4 -right-11 z-20 w-40 rotate-45 bg-gradient-to-r from-marigold-500 to-royal-500 py-1.5 text-center font-serif-alt text-[0.6rem] tracking-[0.16em] text-cream-100 uppercase shadow-md">
+          <span className="absolute top-4 -right-11 z-20 w-40 rotate-45 bg-gradient-to-r from-gold-500 to-gold-300 py-1.5 text-center font-serif-alt text-[0.6rem] font-semibold tracking-[0.16em] text-maroon-900 uppercase shadow-md">
             The Big Day
           </span>
         ) : null}
@@ -208,6 +210,12 @@ function EventCard({
   );
 }
 
+/** The ceremony count spelled out for the heading; larger counts use digits. */
+const COUNT_WORDS: Record<number, string> = {
+  2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six",
+  7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten",
+};
+
 export default function WeddingEvents({ events, groomName, brideName }: WeddingEventsProps) {
   return (
     <section
@@ -230,7 +238,7 @@ export default function WeddingEvents({ events, groomName, brideName }: WeddingE
       <div className="pt-10">
         <SectionHeading
           id="events-heading"
-          eyebrow="Eight joyful ceremonies"
+          eyebrow={`${COUNT_WORDS[events.length] ?? events.length} joyful ceremonies`}
           script="Join us for the"
           title="Wedding Ceremonies"
         />

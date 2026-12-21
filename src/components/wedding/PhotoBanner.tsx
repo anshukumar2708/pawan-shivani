@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 
 import Reveal from "@/components/ui/Reveal";
@@ -28,17 +28,45 @@ const CAMERA_MOVES = 4;
 /** Wait after the doors start parting, so the title types onto a clear view. */
 const TYPE_AFTER_OPEN_MS = 700;
 
+/** Shows the landscape copy of each photo on landscape screens. */
+const WIDE_MEDIA = "(orientation: landscape)";
+
 /**
- * One slide's photograph, shown whole on every device - never cropped.
- *
- * The photo is `object-contain`ed, so a landscape picture keeps both faces on a
- * phone too. The space it leaves (above and below on phones, a sliver at the
- * sides on wide screens) is filled by a blurred, darkened copy of the same
- * photo, so the screen never shows bars. The slow camera move runs on that
- * backdrop only: zooming the real photo would crop its edges again.
- *
- * `focus` / `focusMobile` place the whole photo inside the screen - phones lift
- * it a little so the title below sits on the backdrop, not across the couple.
+ * The photo's frame. It has exactly the photo's shape - 3:4 on portrait
+ * screens, 3:2 on landscape ones - so the picture fills it without losing an
+ * edge. Its size comes from `--photo-w` on the section; the title gets the
+ * space below it.
+ */
+const PHOTO_FRAME =
+  "absolute top-0 left-1/2 aspect-[3/4] w-[var(--photo-w)] -translate-x-1/2 overflow-hidden " +
+  "landscape:top-6 landscape:aspect-[3/2] landscape:rounded-2xl landscape:shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] landscape:ring-4 landscape:ring-cream-100/85";
+
+/**
+ * Both copies of a slide's photo as one `<picture>`: the browser downloads
+ * only the one that fits the screen's orientation.
+ */
+function pictureProps(slide: BannerSlide, first: boolean) {
+  const common = {
+    alt: "",
+    sizes: "100vw",
+    quality: 90,
+    // Every slide is fetched up front, so a reveal never opens onto a blank
+    // frame; the first is also the page's largest paint, so it goes first.
+    loading: "eager" as const,
+    fetchPriority: first ? ("high" as const) : undefined,
+  };
+  const {
+    props: { srcSet: wide },
+  } = getImageProps({ ...common, src: slide.srcWide, width: 1800, height: 1200 });
+  const { props: img } = getImageProps({ ...common, src: slide.src, width: 1200, height: 1600 });
+  return { wide, img };
+}
+
+/**
+ * One slide: the whole photograph in its frame, over a blurred, darkened copy
+ * of itself that fills the rest of the screen, so there are never bars. The
+ * slow camera move and the title's shading run on that backdrop only: the
+ * real photo is never zoomed or shaded.
  */
 function SlidePhoto({
   slide,
@@ -51,36 +79,39 @@ function SlidePhoto({
   first: boolean;
   animation?: string;
 }) {
-  // Every slide is fetched up front, so a reveal never opens onto a blank
-  // frame; the first is also the page's largest paint, so it goes first. Both
-  // layers ask for the same size and quality, so they share one download.
-  const shared = {
-    src: slide.src,
-    fill: true,
-    sizes: "100vw",
-    quality: 90,
-    loading: "eager" as const,
-    fetchPriority: first ? ("high" as const) : undefined,
-  };
+  // Both layers use the same copy, so they share one download.
+  const { wide, img } = pictureProps(slide, first);
 
   return (
     <>
-      <Image
-        {...shared}
-        alt=""
+      <picture>
+        <source media={WIDE_MEDIA} srcSet={wide} />
+        <img
+          {...img}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl brightness-[0.55] saturate-125"
+          style={{ ...img.style, animation }}
+        />
+      </picture>
+      {/* Landscape: shading behind the title, which sits below the photo.
+          Maroon, to match the theme. The photo is drawn over it. */}
+      <div
         aria-hidden="true"
-        className="scale-110 object-cover blur-2xl brightness-[0.55] saturate-125"
-        style={{ animation }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(100%-var(--photo-h)+2rem)] bg-gradient-to-t from-maroon-900/90 via-maroon-900/60 to-transparent portrait:hidden"
       />
-      <Image
-        {...shared}
-        alt={alt}
-        className="object-contain [object-position:var(--focus)] portrait:[object-position:var(--focus-mobile)]"
-        style={{
-          ["--focus" as string]: slide.focus ?? "50% 50%",
-          ["--focus-mobile" as string]: slide.focusMobile ?? slide.focus ?? "50% 50%",
-        }}
-      />
+      <div className={PHOTO_FRAME}>
+        <picture>
+          <source media={WIDE_MEDIA} srcSet={wide} />
+          <img {...img} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+        </picture>
+        {/* Portrait: the title sits on the bottom of the photo, over this
+            shading, so it stays readable on light photos. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-maroon-900/90 via-maroon-900/45 to-transparent landscape:hidden"
+        />
+      </div>
     </>
   );
 }
@@ -195,7 +226,12 @@ export default function PhotoBanner({
         touchStartX.current = null;
         if (Math.abs(travel) >= SWIPE_PX) step(travel < 0 ? 1 : -1);
       }}
-      className="relative isolate flex h-[100svh] min-h-[32rem] w-full items-end justify-center overflow-hidden bg-maroon-900"
+      // --photo-w / --photo-h: the photo frame's width, and the height it takes
+      // from the top of the banner. Portrait screens: the full screen width and
+      // 4:3 tall, and the banner is exactly that tall, with the title on the
+      // bottom of the photo. Landscape screens: the banner fills the screen,
+      // with a 3:2 frame as large as fits above the title.
+      className="relative isolate flex h-(--photo-h) w-full flex-col overflow-hidden bg-maroon-900 [--photo-w:100vw] landscape:h-svh [--photo-h:calc(var(--photo-w)*4/3)] landscape:[--photo-w:min(calc(100vw-4rem),calc((100svh-clamp(8rem,26svh,14rem)-1.5rem)*1.5))] landscape:[--photo-h:calc(var(--photo-w)/1.5+1.5rem)]"
     >
       {slides.map((slide, index) => {
         const isActive = index === active;
@@ -260,20 +296,13 @@ export default function PhotoBanner({
         </div>
       )}
 
-      {/* The scrim carries the title. Maroon rather than black so the shade
-          matches the theme and the groom's sherwani. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[55%] bg-gradient-to-t from-maroon-900/95 via-maroon-900/45 to-transparent"
-      />
-
-      {/* Phones lift the title clear of the fixed music button in the bottom
-          corner; wider screens have room beside it. */}
-      <div className="w-full px-4 pb-[5.625rem] text-center sm:pb-[clamp(3rem,9svh,5.5rem)] drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]">
+      {/* Phones: the title sits on the bottom of the photo. Wide screens: it
+          fills the space below the photo, centred in it. */}
+      <div className="absolute inset-x-0 bottom-0 flex w-full flex-col justify-center px-4 pb-[2.125rem] text-center drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)] landscape:static landscape:mt-(--photo-h) landscape:flex-1 landscape:px-24 landscape:pt-2 landscape:pb-3">
         <Reveal variant="up" delay={200}>
           <h1
             id="banner-heading"
-            className="flex flex-wrap items-baseline justify-center gap-x-[0.3em] font-display text-[clamp(2.75rem,8vw,6rem)] leading-[1.05] font-semibold text-cream-100"
+            className="flex flex-wrap items-baseline justify-center gap-x-[0.3em] font-display text-[clamp(2.75rem,8vw,6rem)] leading-[1.05] font-semibold text-cream-100 landscape:text-[clamp(2rem,min(6vw,8svh),5rem)]"
           >
             <span>
               <TypedText text={groomName} shown={shown[0]} caret={caretLine === 0} />
@@ -314,7 +343,7 @@ export default function PhotoBanner({
       <ScrollLink
         href="#countdown"
         ariaLabel="Scroll down to see more"
-        className="absolute right-4 bottom-5 z-10 flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-cream-100 bg-gradient-to-br from-marigold-400 via-gold-400 to-marigold-500 text-maroon-900 shadow-[0_8px_24px_-6px_rgba(0,0,0,0.7)] transition hover:scale-105 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marigold-300/60 active:scale-95 sm:right-6 sm:bottom-7 sm:h-14 sm:w-14"
+        className="absolute right-4 bottom-5 z-10 flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-cream-100 bg-gradient-to-br from-marigold-400 via-gold-400 to-marigold-500 text-maroon-900 shadow-[0_8px_24px_-6px_rgba(0,0,0,0.7)] transition hover:scale-105 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marigold-300/60 active:scale-95 sm:right-6 sm:bottom-7 sm:h-14 sm:w-14 portrait:hidden"
       >
         <svg
           aria-hidden="true"

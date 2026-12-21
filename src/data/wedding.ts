@@ -15,10 +15,13 @@ import type { WeddingData } from "@/types/wedding";
  * ---------------------------------------------------------------------------
  * Photographs live in `public/images/` and are referenced through `photo()`:
  *   couple/      - the couple's real photographs (banner, couple and gallery);
- *                  groom*.jpg / bride*.jpg are solo crops cut from image1.jpeg
- *   ceremonies/  - one image per ceremony card (`events`). sangeet.png and
- *                  reception.png are AI-generated; the other six (.jpg) are
- *                  DUMMY vector illustrations - swap in real ones when ready.
+ *                  web/1-6.jpg are 3:4 copies of 1-6.jpeg made by `npm run photos`;
+ *                  groom*.jpg / bride*.jpg are solo crops of the chocolate-basket photo
+ *   ceremonies/  - one real photograph per ceremony card (`events`), free stock
+ *                  photos from Pexels (pexels.com/license: free to use, no credit
+ *                  required), cropped to 4:3. Pexels photo ids: ganesh-sthapana
+ *                  39646234, sakdi-rakhi 30706027, chaak 1102292, bhaat 40447568,
+ *                  sangeet 35328204, tilak 37348779, shubh-vivah 28210860.
  *
  * The hidden sections (story, family, venues) have no photographs of their
  * own yet; they use the couple's photos or the floral placeholder.
@@ -59,41 +62,41 @@ export const weddingData: WeddingData = {
     "Bound by the thread of trust and affection, Pawan and Shivani begin their new life together. We warmly invite you and your family to bless them.",
 
   groom: {
-    name: "Pawan Saidawat",
+    name: "Pawan Sharma",
     shortName: "Pawan",
     title: "The Groom",
-    father: "Gopal Chand Saidawat",
-    mother: "Usha Saidawat",
+    father: "Gopal Chand Sharma",
+    mother: "Usha Sharma",
     // "स्व." on the printed card is rendered as "Late".
-    grandparents: "Late Shri Awadhbihari Ji & Late Smt. Dulari Devi Saidawat",
+    grandparents: "Late Shri Awadhbihari Ji & Late Smt. Dulari Devi Sharma",
     address: "Parshuram Chowk, Bazar Para, Newra-Tilda, Dist. Raipur, Chhattisgarh – 493114",
-    bio: "Pawan, the only son of the Saidawat family of Tilda Newra, is the pride of his parents and the whole world of his three sisters.",
-    // Solo crops cut from image1.jpeg: a square headshot for the round
+    bio: "Pawan, the only son of the Sharma family of Tilda Newra, is the pride of his parents and the whole world of his two sisters.",
+    // Solo crops of the chocolate-basket photo: a square headshot for the round
     // portrait, and a 3:4 portrait for the large frame of his collage.
     image: photo("couple/groom-portrait.jpg"),
-    alt: "Portrait of Pawan Saidawat in a white shirt with a red tilak",
+    alt: "Portrait of Pawan Sharma in a white shirt with a red tilak",
     focus: "50% 50%",
     gallery: [
       {
         src: photo("couple/groom.jpg"),
-        alt: "Pawan Saidawat in a white shirt, smiling",
+        alt: "Pawan Sharma in a white shirt, smiling",
         caption: "The Groom",
         focus: "50% 30%",
       },
       {
-        src: photo("couple/image5.jpeg"),
+        src: photo("couple/web/1.jpg"),
         alt: "Black-and-white portrait of Pawan smiling down as he holds Shivani's hand",
         caption: "Hand in Hand",
         focus: "40% 30%",
       },
       {
-        src: photo("couple/image3.jpeg"),
+        src: photo("couple/web/3.jpg"),
         alt: "Pawan and Shivani seated together on a sofa",
         caption: "Side by Side",
         focus: "57% 30%",
       },
       {
-        src: photo("couple/image2.jpeg"),
+        src: photo("couple/web/6.jpg"),
         alt: "Pawan handing Shivani a bouquet of red roses",
         caption: "Roses & Promises",
         focus: "60% 30%",
@@ -109,8 +112,8 @@ export const weddingData: WeddingData = {
     mother: "Seema Purohit",
     grandparents: "Late Shri Rameshwar Lal Ji & Late Smt. Ayodhya Devi Purohit",
     address: "Shankar Ward, Bhatapara, Chhattisgarh",
-    bio: "Shivani, daughter of the Purohit family of Bhatapara, brings her warm smile and gentle grace into the Saidawat home.",
-    // Solo crops cut from image1.jpeg, like the groom's.
+    bio: "Shivani, daughter of the Purohit family of Bhatapara, brings her warm smile and gentle grace into the Sharma home.",
+    // Solo crops of the same photo, like the groom's.
     image: photo("couple/bride-portrait.jpg"),
     alt: "Portrait of Shivani Purohit in a blue saree with her dupatta over her head",
     focus: "50% 50%",
@@ -122,19 +125,19 @@ export const weddingData: WeddingData = {
         focus: "50% 35%",
       },
       {
-        src: photo("couple/image6.jpeg"),
+        src: photo("couple/web/2.jpg"),
         alt: "Black-and-white portrait of Shivani smiling up at Pawan as they hold hands",
         caption: "Hand in Hand",
         focus: "70% 30%",
       },
       {
-        src: photo("couple/image4.jpeg"),
+        src: photo("couple/web/4.jpg"),
         alt: "Shivani and Pawan seated together on a sofa",
         caption: "Quiet Moments",
         focus: "30% 30%",
       },
       {
-        src: photo("couple/image1.jpeg"),
+        src: photo("couple/web/5.jpg"),
         alt: "Shivani in a blue saree holding a basket of chocolates with Pawan",
         caption: "Sweet Beginnings",
         focus: "25% 30%",
@@ -160,7 +163,7 @@ export const weddingData: WeddingData = {
       theme: "haldi",
       icon: "🪔",
       image: photo("ceremonies/ganesh-sthapana.jpg"),
-      alt: "A brass Ganesha idol on a marigold-decked chowki with a kalash and lit diyas as the family performs the puja",
+      alt: "A Ganesha idol on a decorated puja altar with swastik motifs, flowers, fruit and offerings",
       focus: "50% 50%",
       calendar: true,
     },
@@ -179,7 +182,7 @@ export const weddingData: WeddingData = {
       theme: "mehendi",
       icon: "🧵",
       image: photo("ceremonies/sakdi-rakhi.jpg"),
-      alt: "Women of the family in bandhej sarees tying a sacred red and yellow thread around a brass thali of offerings",
+      alt: "Women of the family in yellow sarees celebrating a pre-wedding ritual together",
       focus: "50% 50%",
       calendar: true,
     },
@@ -198,7 +201,7 @@ export const weddingData: WeddingData = {
       theme: "haldi",
       icon: "🏺",
       image: photo("ceremonies/chaak.jpg"),
-      alt: "Women in colourful attire worshipping a decorated potter's wheel and carrying painted kalash pots",
+      alt: "A potter shaping an earthen pot on his wheel",
       focus: "50% 50%",
       calendar: true,
     },
@@ -217,7 +220,7 @@ export const weddingData: WeddingData = {
       theme: "mehendi",
       icon: "🎁",
       image: photo("ceremonies/bhaat.jpg"),
-      alt: "The groom's mother welcoming her brothers' family with an aarti thali as they arrive carrying trays of gifts",
+      alt: "Hands holding an aarti thali with lit diyas, ready to welcome the guests",
       focus: "50% 50%",
       calendar: true,
     },
@@ -235,8 +238,8 @@ export const weddingData: WeddingData = {
         "An evening of music, dholak, dance and laughter with all the ladies of the family.",
       theme: "sangeet",
       icon: "🎶",
-      image: photo("ceremonies/sangeet.png"),
-      alt: "Family dancing together under fairy lights at the sangeet",
+      image: photo("ceremonies/sangeet.jpg"),
+      alt: "Family members dancing together at a sangeet under a pink and white tent",
       focus: "50% 50%",
       calendar: true,
     },
@@ -255,7 +258,7 @@ export const weddingData: WeddingData = {
       theme: "haldi",
       icon: "🔱",
       image: photo("ceremonies/tilak.jpg"),
-      alt: "The groom in a safa receiving a red tilak on his forehead beside a puja thali and trays of gifts",
+      alt: "An elder applying a red tilak to the groom's forehead beside a puja thali",
       focus: "50% 45%",
       calendar: true,
     },
@@ -274,26 +277,7 @@ export const weddingData: WeddingData = {
       theme: "barat",
       icon: "🔥",
       image: photo("ceremonies/shubh-vivah.jpg"),
-      alt: "A bride and groom taking the pheras around the sacred fire under a marigold mandap",
-      focus: "50% 45%",
-      calendar: true,
-    },
-    {
-      id: "ashirwad-samaroh",
-      name: "Ashirwad Samaroh & Dinner",
-      date: "19 January 2027",
-      start: "2027-01-19T20:00:00+05:30",
-      end: "2027-01-19T23:59:00+05:30",
-      time: "8:00 PM onwards",
-      venue: VENUE_NAME,
-      address: VENUE_ADDRESS,
-      mapQuery: VENUE_MAP_QUERY,
-      description:
-        "Bless the newlyweds and join us for dinner, from 8 PM until you arrive.",
-      theme: "reception",
-      icon: "✨",
-      image: photo("ceremonies/reception.png"),
-      alt: "Family laughing over dinner in a chandelier-lit hall",
+      alt: "A bride and groom seated together during their Hindu wedding rituals, blessed by their families",
       focus: "50% 45%",
       calendar: true,
     },
@@ -305,9 +289,9 @@ export const weddingData: WeddingData = {
       title: "Two Families Meet",
       date: "2026",
       description:
-        "With the blessings of the Kuldevi and our ancestors, the Saidawat and Purohit families came together.",
+        "With the blessings of the Kuldevi and our ancestors, the Sharma and Purohit families came together.",
       icon: "🏡",
-      image: photo("couple/image1.jpeg"),
+      image: photo("couple/web/5.jpg"),
       alt: "Pawan and Shivani holding a basket of chocolates together",
       focus: "50% 30%",
     },
@@ -317,7 +301,7 @@ export const weddingData: WeddingData = {
       date: "2026",
       description: "A bouquet of red roses and two smiles that said everything.",
       icon: "🌹",
-      image: photo("couple/image2.jpeg"),
+      image: photo("couple/web/6.jpg"),
       alt: "Pawan handing Shivani a bouquet of red roses",
       focus: "50% 30%",
     },
@@ -333,19 +317,19 @@ export const weddingData: WeddingData = {
 
   groomFamily: {
     title: "Groom's Family",
-    subtitle: "The Saidawat family of Tilda Newra welcomes you with folded hands",
+    subtitle: "The Sharma family of Tilda Newra welcomes you with folded hands",
     parents: [
       {
-        name: "Gopal Chand Saidawat",
+        name: "Gopal Chand Sharma",
         role: "Father of the Groom",
         image: PLACEHOLDER,
-        alt: "Portrait of Gopal Chand Saidawat, father of the groom",
+        alt: "Portrait of Gopal Chand Sharma, father of the groom",
       },
       {
-        name: "Usha Saidawat",
+        name: "Usha Sharma",
         role: "Mother of the Groom",
         image: PLACEHOLDER,
-        alt: "Portrait of Usha Saidawat, mother of the groom",
+        alt: "Portrait of Usha Sharma, mother of the groom",
       },
     ],
     members: [
@@ -360,12 +344,6 @@ export const weddingData: WeddingData = {
         role: "Sister & Brother-in-law",
         image: PLACEHOLDER,
         alt: "Portrait of Yogeshwari and Manoj Kumar",
-      },
-      {
-        name: "Sonali & Vipin Ji",
-        role: "Sister & Brother-in-law",
-        image: PLACEHOLDER,
-        alt: "Portrait of Sonali and Vipin Ji",
       },
       {
         name: "Manju Ji",
@@ -427,10 +405,10 @@ export const weddingData: WeddingData = {
         alt: "Portrait of Priya Purohit, sister of the bride",
       },
       {
-        name: "Sunita & Ramesh Sharma",
+        name: "Sunita & Ramesh Verma",
         role: "Bua & Fufa",
         image: PLACEHOLDER,
-        alt: "Portrait of Sunita and Ramesh Sharma",
+        alt: "Portrait of Sunita and Ramesh Verma",
       },
       {
         name: "Kavita & Mahesh Joshi",
@@ -441,83 +419,77 @@ export const weddingData: WeddingData = {
     ],
   },
 
-  // Every couple photo, shown whole (never cropped). Four are landscape (about
-  // 5:3) and image5/image6 are near-square studio portraits. `focusMobile`
-  // lifts each one on phones so the title sits below it.
+  // All six couple photos: portrait 3:4 for phones, landscape 3:2 (`srcWide`)
+  // for wide screens - both made by scripts/couple-photos.mjs. The banner always
+  // shows the whole picture: never cropped further, never under the title.
   banner: [
     {
-      src: photo("couple/image5.jpeg"),
+      src: photo("couple/web/1.jpg"),
+      srcWide: photo("couple/web/1-wide.jpg"),
       alt: "Black-and-white portrait of Pawan and Shivani holding hands",
-      focus: "50% 50%",
-      focusMobile: "50% 35%",
     },
     {
-      src: photo("couple/image2.jpeg"),
-      alt: "Pawan Saidawat handing Shivani Purohit a bouquet of red roses",
-      focus: "50% 50%",
-      focusMobile: "50% 35%",
+      src: photo("couple/web/6.jpg"),
+      srcWide: photo("couple/web/6-wide.jpg"),
+      alt: "Pawan Sharma handing Shivani Purohit a bouquet of red roses",
     },
     {
-      src: photo("couple/image6.jpeg"),
+      src: photo("couple/web/2.jpg"),
+      srcWide: photo("couple/web/2-wide.jpg"),
       alt: "Black-and-white portrait of Shivani smiling up at Pawan",
-      focus: "50% 50%",
-      focusMobile: "50% 35%",
     },
     {
-      src: photo("couple/image1.jpeg"),
+      src: photo("couple/web/5.jpg"),
+      srcWide: photo("couple/web/5-wide.jpg"),
       alt: "Pawan and Shivani holding a basket of chocolates together",
-      focus: "50% 50%",
-      focusMobile: "50% 35%",
     },
     {
-      src: photo("couple/image3.jpeg"),
+      src: photo("couple/web/3.jpg"),
+      srcWide: photo("couple/web/3-wide.jpg"),
       alt: "Pawan and Shivani seated together on a sofa",
-      focus: "50% 50%",
-      focusMobile: "50% 35%",
     },
     {
-      src: photo("couple/image4.jpeg"),
+      src: photo("couple/web/4.jpg"),
+      srcWide: photo("couple/web/4-wide.jpg"),
       alt: "Shivani and Pawan seated together on a sofa",
-      focus: "50% 50%",
-      focusMobile: "50% 35%",
     },
   ],
 
   gallery: [
     {
-      src: photo("couple/image5.jpeg"),
+      src: photo("couple/web/1.jpg"),
       alt: "Black-and-white portrait of Pawan and Shivani holding hands",
       caption: "Hand in Hand",
       tall: true,
       focus: "50% 30%",
     },
     {
-      src: photo("couple/image2.jpeg"),
-      alt: "Pawan Saidawat handing Shivani Purohit a bouquet of red roses",
+      src: photo("couple/web/6.jpg"),
+      alt: "Pawan Sharma handing Shivani Purohit a bouquet of red roses",
       caption: "Roses & Promises",
       focus: "50% 30%",
     },
     {
-      src: photo("couple/image6.jpeg"),
+      src: photo("couple/web/2.jpg"),
       alt: "Black-and-white portrait of Shivani smiling up at Pawan",
       caption: "Forever Yours",
       tall: true,
       focus: "50% 30%",
     },
     {
-      src: photo("couple/image1.jpeg"),
+      src: photo("couple/web/5.jpg"),
       alt: "Pawan and Shivani holding a basket of chocolates together",
       caption: "Sweet Beginnings",
       focus: "50% 30%",
     },
     {
-      src: photo("couple/image3.jpeg"),
+      src: photo("couple/web/3.jpg"),
       alt: "Pawan and Shivani seated together on a sofa",
       caption: "Side by Side",
       focus: "50% 30%",
     },
     {
-      src: photo("couple/image4.jpeg"),
+      src: photo("couple/web/4.jpg"),
       alt: "Shivani and Pawan seated together on a sofa",
       caption: "Quiet Moments",
       focus: "50% 30%",
@@ -531,7 +503,7 @@ export const weddingData: WeddingData = {
     address: "Kohka, Tilda Newra, Dist. Raipur, Chhattisgarh, India",
     city: "Tilda Newra, Raipur, Chhattisgarh, India",
     description:
-      "Every ceremony, from the Ganesh Sthapana to the Ashirwad Samaroh, is held here.",
+      "Every ceremony, from the Ganesh Sthapana to the Shubh Vivah, is held here.",
     photos: [{ src: PLACEHOLDER, alt: "Shri Agrasen Bhavan", caption: "Shri Agrasen Bhavan" }],
     date: "18 – 19 January 2027",
     time: "From 9:00 AM",
@@ -570,8 +542,8 @@ export const weddingData: WeddingData = {
 
   // Both numbers are printed on the card (envelope and inner page).
   contact: [
-    { label: "Call Gopal Chand Saidawat", value: "+91 98271 57482", href: "tel:+919827157482" },
-    { label: "Call Saidawat Family", value: "+91 88719 43141", href: "tel:+918871943141" },
+    { label: "Call Gopal Chand Sharma", value: "+91 98271 57482", href: "tel:+919827157482" },
+    { label: "Call Sharma Family", value: "+91 88719 43141", href: "tel:+918871943141" },
   ],
 };
 

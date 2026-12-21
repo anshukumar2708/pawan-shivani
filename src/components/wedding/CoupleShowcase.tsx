@@ -69,7 +69,7 @@ function ShowcaseStack({
               sizes="(max-width: 640px) 90vw, 28rem"
               quality={90}
               style={{ objectPosition: hero.focus }}
-              className="object-cover transition-transform duration-[1400ms] group-hover:scale-110"
+              className="object-cover"
             />
             <span
               aria-hidden="true"
@@ -95,7 +95,7 @@ function ShowcaseStack({
             {extras.map((photo, index) => (
               <figure
                 key={photo.src}
-                className={`group relative aspect-[4/5] w-1/3 shrink-0 overflow-hidden rounded-2xl border-[3px] border-cream-100 shadow-[0_20px_45px_-25px_rgba(107,15,26,0.8)] transition-transform duration-500 hover:z-20 hover:scale-105 sm:absolute sm:mt-0 sm:w-24 lg:w-28 ${offsets[index]}`}
+                className={`group relative aspect-[3/4] w-1/3 shrink-0 overflow-hidden rounded-2xl border-[3px] border-cream-100 shadow-[0_20px_45px_-25px_rgba(107,15,26,0.8)] transition-transform duration-500 hover:z-20 hover:scale-105 sm:absolute sm:mt-0 sm:w-24 lg:w-28 ${offsets[index]}`}
               >
                 <WeddingImage
                   src={photo.src}
@@ -104,7 +104,7 @@ function ShowcaseStack({
                   loading="lazy"
                   sizes="(max-width: 640px) 30vw, 128px"
                   style={{ objectPosition: photo.focus }}
-                  className="object-cover transition-transform duration-[1200ms] group-hover:scale-110"
+                  className="object-cover"
                 />
                 <span
                   aria-hidden="true"

@@ -27,7 +27,12 @@ interface StoredBlessing extends Blessing {
   clientKey: string;
 }
 
-const FILE = path.resolve(process.env.BLESSINGS_FILE || path.join(process.cwd(), "data", "blessings.json"));
+// The ignore comments stop the bundler from tracing (copying) the whole
+// project into the server build because of this runtime path.
+const FILE = path.resolve(
+  /*turbopackIgnore: true*/ process.env.BLESSINGS_FILE ||
+    path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "blessings.json"),
+);
 
 /** Oldest first, as stored. A missing file means no blessings yet. */
 async function readAll(): Promise<StoredBlessing[]> {

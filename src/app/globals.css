@@ -499,7 +499,6 @@
     transform: scaleY(1);
   }
 }
-
 /* A newly posted blessing rising onto the wall. */
 @keyframes fadeUp {
   from {
