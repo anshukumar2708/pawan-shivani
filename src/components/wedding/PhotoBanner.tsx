@@ -29,9 +29,16 @@ const CAMERA_MOVES = 4;
 const TYPE_AFTER_OPEN_MS = 700;
 
 /**
- * One slide's photograph, filling the screen on every device. The same photo
- * is cropped by `focus` on wide screens and by `focusMobile` on portrait ones
- * (phones), where only about the middle third of its width fits.
+ * One slide's photograph, shown whole on every device - never cropped.
+ *
+ * The photo is `object-contain`ed, so a landscape picture keeps both faces on a
+ * phone too. The space it leaves (above and below on phones, a sliver at the
+ * sides on wide screens) is filled by a blurred, darkened copy of the same
+ * photo, so the screen never shows bars. The slow camera move runs on that
+ * backdrop only: zooming the real photo would crop its edges again.
+ *
+ * `focus` / `focusMobile` place the whole photo inside the screen - phones lift
+ * it a little so the title below sits on the backdrop, not across the couple.
  */
 function SlidePhoto({
   slide,
@@ -44,24 +51,37 @@ function SlidePhoto({
   first: boolean;
   animation?: string;
 }) {
+  // Every slide is fetched up front, so a reveal never opens onto a blank
+  // frame; the first is also the page's largest paint, so it goes first. Both
+  // layers ask for the same size and quality, so they share one download.
+  const shared = {
+    src: slide.src,
+    fill: true,
+    sizes: "100vw",
+    quality: 90,
+    loading: "eager" as const,
+    fetchPriority: first ? ("high" as const) : undefined,
+  };
+
   return (
-    <Image
-      src={slide.src}
-      alt={alt}
-      fill
-      sizes="100vw"
-      quality={90}
-      // Every slide is fetched up front, so a reveal never opens onto a blank
-      // frame; the first is also the page's largest paint, so it goes first.
-      loading="eager"
-      fetchPriority={first ? "high" : undefined}
-      className="object-cover [object-position:var(--focus)] portrait:[object-position:var(--focus-mobile)]"
-      style={{
-        ["--focus" as string]: slide.focus ?? "50% 50%",
-        ["--focus-mobile" as string]: slide.focusMobile ?? slide.focus ?? "50% 50%",
-        animation,
-      }}
-    />
+    <>
+      <Image
+        {...shared}
+        alt=""
+        aria-hidden="true"
+        className="scale-110 object-cover blur-2xl brightness-[0.55] saturate-125"
+        style={{ animation }}
+      />
+      <Image
+        {...shared}
+        alt={alt}
+        className="object-contain [object-position:var(--focus)] portrait:[object-position:var(--focus-mobile)]"
+        style={{
+          ["--focus" as string]: slide.focus ?? "50% 50%",
+          ["--focus-mobile" as string]: slide.focusMobile ?? slide.focus ?? "50% 50%",
+        }}
+      />
+    </>
   );
 }
 

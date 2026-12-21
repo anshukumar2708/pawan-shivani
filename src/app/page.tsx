@@ -16,7 +16,6 @@ import CoupleShowcase from "@/components/wedding/CoupleShowcase";
 import GallerySection from "@/components/wedding/GallerySection";
 import VenueSection from "@/components/wedding/VenueSection";
 import BlessingsSection from "@/components/wedding/BlessingsSection";
-import AddToCalendar from "@/components/wedding/AddToCalendar";
 import FinalInvitation from "@/components/wedding/FinalInvitation";
 import Footer from "@/components/wedding/Footer";
 import MusicPlayer from "@/components/wedding/MusicPlayer";
@@ -79,7 +78,7 @@ export default function Home() {
     startDate: countdownTarget,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    image: [`${siteUrl}/og-image.jpg`],
+    image: [`${siteUrl}/og-image.jpg?v=2`],
     location: {
       "@type": "Place",
       name: venue.name,
@@ -134,7 +133,7 @@ export default function Home() {
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: [{ "@id": eventId }, { "@id": groomId }, { "@id": brideId }],
         mainEntity: { "@id": eventId },
-        primaryImageOfPage: `${siteUrl}/og-image.jpg`,
+        primaryImageOfPage: `${siteUrl}/og-image.jpg?v=2`,
         inLanguage: "en-IN",
       },
       person(groomId, groom.name, brideId),
@@ -152,8 +151,6 @@ export default function Home() {
       />
 
       <main id="main">
-        {/* 2 — Hero / couple banner */}
-        {/* <HeroSection data={weddingData} /> */}
 
         <PhotoBanner
           slides={banner}
@@ -178,48 +175,17 @@ export default function Home() {
         <InvitationSection data={weddingData} />
 
         {/* 5 — Bride & groom introduction */}
-        {/* <CoupleSection groom={groom} bride={bride} /> */}
+        <CoupleSection groom={groom} bride={bride} />
 
         {/* 6 — Wedding events */}
         <WeddingEvents events={events} groomName={groom.shortName} brideName={bride.shortName} />
 
-        {/* 7 — Wedding timeline */}
-        {/* <WeddingTimeline events={events} /> */}
-
-        {/* 8 — Our story */}
-        {/* <StorySection moments={story} /> */}
-
-        {/* 9 & 11 — Groom's parents, siblings and family */}
-        {/* <FamilySection family={groomFamily} accent="warm" id="families" /> */}
-
-        {/* 10 & 12 — Bride's parents, siblings and family */}
-        {/* <FamilySection family={brideFamily} accent="rose" tone="tinted" /> */}
-
-        {/* Family tree joining both sides */}
-        {/* <FamilyTree
-          groom={groom}
-          bride={bride}
-          groomFamily={groomFamily}
-          brideFamily={brideFamily}
-        /> */}
-
         {/* 13 — Couple photo showcase */}
-        {/* <CoupleShowcase groom={groom} bride={bride} /> */}
-
-        {/* 14 — Wedding gallery */}
-        {/* <GallerySection images={gallery} /> */}
-
-        {/* 15 — Wedding & reception venues */}
-        {/* <VenueSection venues={[venue, receptionVenue]} /> */}
+        <CoupleShowcase groom={groom} bride={bride} />
 
         {/* Blessings wall — guests' wishes, stored on the server */}
         <BlessingsSection coupleName={coupleShortName} />
 
-        {/* 16 — Add to calendar */}
-        {/* <AddToCalendar events={events} groomName={groom.shortName} brideName={bride.shortName} /> */}
-
-        {/* 17 — Final invitation */}
-        {/* <FinalInvitation data={weddingData} /> */}
       </main>
 
       {/* 18 — Footer */}

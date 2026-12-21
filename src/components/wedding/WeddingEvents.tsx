@@ -230,7 +230,7 @@ export default function WeddingEvents({ events, groomName, brideName }: WeddingE
       <div className="pt-10">
         <SectionHeading
           id="events-heading"
-          eyebrow="Five joyful ceremonies"
+          eyebrow="Eight joyful ceremonies"
           script="Join us for the"
           title="Wedding Ceremonies"
         />

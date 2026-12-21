@@ -132,7 +132,7 @@ export function buildIcs(events: CalendarEventInput[]): string {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Pranjal weds Shriya//Wedding Invitation//EN",
+    "PRODID:-//Pavan weds Shivani//Wedding Invitation//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     ...vevents,

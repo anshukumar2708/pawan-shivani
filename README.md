@@ -1,4 +1,4 @@
-# Pranjal & Shriya — Wedding Invitation
+﻿# Pranjal & Shriya â€” Wedding Invitation
 
 A premium one-page Indian wedding invitation built with **Next.js 16**, **React 19**, **TypeScript** and **Tailwind CSS v4**.
 
@@ -21,7 +21,7 @@ npm run typecheck  # tsc --noEmit
 ## Editing the wedding content
 
 **Everything on the page comes from one file: [`src/data/wedding.ts`](src/data/wedding.ts).**
-No component hardcodes a name, date, venue or photo — change the data and the whole
+No component hardcodes a name, date, venue or photo â€” change the data and the whole
 site updates. The shape of that data is documented in [`src/types/wedding.ts`](src/types/wedding.ts).
 
 What lives there:
@@ -30,7 +30,7 @@ What lives there:
 | --- | --- |
 | `groom`, `bride` | Names, parents, bios, portraits, showcase galleries |
 | `groomFamily`, `brideFamily` | Parents plus siblings/relatives grids and the family tree |
-| `events` | Haldi, Mehendi, Barat, Reception — dates, times, venues, themes |
+| `events` | Haldi, Mehendi, Barat, Reception â€” dates, times, venues, themes |
 | `story` | The "Our Story" timeline |
 | `gallery` | The masonry photo gallery and lightbox |
 | `venue` | Venue card and the Google Maps link |
@@ -55,8 +55,8 @@ bride's relatives. Remote hosts must be allow-listed in
 #### Focus points
 
 The layout crops photos into a full-screen banner, 3:4 and 4:5 collage frames
-and 16:10 event cards. Every image slot therefore takes an optional `focus` — a
-CSS `object-position` — that decides which slice of the frame survives the crop:
+and 16:10 event cards. Every image slot therefore takes an optional `focus` â€” a
+CSS `object-position` â€” that decides which slice of the frame survives the crop:
 
 ```ts
 {
@@ -73,7 +73,7 @@ slot's shape. If a crop ever looks off, this one value is the only thing to
 tune.
 
 **If a photo fails to load**, [`WeddingImage`](src/components/ui/WeddingImage.tsx)
-swaps in `public/images/placeholder.svg` — a local marigold card reading
+swaps in `public/images/placeholder.svg` â€” a local marigold card reading
 "Photograph coming soon". The layout and alt text stay intact, so a missing file
 can never leave a blank hole in the invitation. While a photo is still decoding,
 the same component holds its frame with a blurred cream-to-blush wash, so
@@ -82,7 +82,7 @@ pictures fade up out of the page's palette instead of popping in.
 ### Background music
 
 The floating player points at `music.src` (`/music/wedding-theme.mp3` by default).
-That file is **not** included — add your own at `public/music/wedding-theme.mp3`.
+That file is **not** included â€” add your own at `public/music/wedding-theme.mp3`.
 Until then the player detects the missing file and shows a disabled "No music" state.
 Playback never starts automatically; the guest presses play.
 
@@ -123,14 +123,14 @@ src/
   hooks/                 useCountdown, useMediaQuery
   lib/                   calendar.ts (Google Calendar URLs + .ics generation)
   types/                 wedding.ts
-  data/                  wedding.ts  ← edit this
+  data/                  wedding.ts  â† edit this
 ```
 
 ## Design system
 
 Colours, fonts, shadows and animations are declared as Tailwind v4 theme tokens in
 `src/app/globals.css` under `@theme`, so they are available as ordinary utilities
-(`bg-maroon-700`, `text-gold-300`, `font-script`, …).
+(`bg-maroon-700`, `text-gold-300`, `font-script`, â€¦).
 
 Palette: deep maroon, royal red, rose pink, peach, marigold orange, gold, cream and
 green accents. Fonts: Cormorant Garamond (headings), Marcellus (labels), Great Vibes
@@ -142,11 +142,11 @@ Reusable composite classes: `.btn-royal`, `.btn-outline-gold`, `.glass-card`,
 
 ## Notes on behaviour
 
-- **Motion** — every animation is CSS-driven and disabled under
+- **Motion** â€” every animation is CSS-driven and disabled under
   `prefers-reduced-motion: reduce`; `FloatingPetals` renders nothing at all in that case.
-- **Countdown** — backed by `useSyncExternalStore`, renders `--` placeholders during SSR
+- **Countdown** â€” backed by `useSyncExternalStore`, renders `--` placeholders during SSR
   to avoid hydration mismatch, and shows a wedding-day message instead of negative values.
-- **Gallery lightbox** — arrow keys, Escape, touch swipe, focus trap, and focus returned
+- **Gallery lightbox** â€” arrow keys, Escape, touch swipe, focus trap, and focus returned
   to the thumbnail that opened it.
-- **Decorations** — all decorative SVG is `aria-hidden` and `pointer-events-none`, and
+- **Decorations** â€” all decorative SVG is `aria-hidden` and `pointer-events-none`, and
   every section is `overflow-hidden` so ornaments never cause horizontal scrolling.
