@@ -2,17 +2,19 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { MongoClient, type Collection } from "mongodb";
+import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
 
 /**
- * Storage for the Blessings Wall. Server-only.
+ * Storage for the Blessings Wall. Server-only. All blessings live in one JSON
+ * list, kept in one of two places:
  *
- * - **MongoDB** when `MONGODB_URI` is set (and optionally `MONGODB_DB`,
- *   default "wedding"). Required on Vercel and any other serverless host:
- *   their disk is read-only and wiped between requests, so a file cannot
- *   hold blessings there.
- * - **A JSON file** otherwise (`data/blessings.json`, or `BLESSINGS_FILE`),
- *   for `next dev` or `next start` on a machine with a lasting disk.
+ * - **Vercel Blob** on Vercel (when `BLOB_READ_WRITE_TOKEN` is set, which
+ *   Vercel does by itself once a Blob store is connected to the project).
+ *   Vercel's own disk is read-only and wiped between requests, so a file
+ *   there would lose every blessing. The list is one private file,
+ *   `blessings/wall.json`, viewable in Vercel → Storage.
+ * - **A JSON file on disk** everywhere else: `data/blessings.json` (or
+ *   `BLESSINGS_FILE`), for `next dev` or `next start` on your own machine.
  */
 
 export interface Blessing {
@@ -23,94 +25,71 @@ export interface Blessing {
   createdAt: string;
 }
 
-interface Store {
-  list(limit: number): Promise<Blessing[]>;
-  add(name: string, message: string, clientKey: string): Promise<Blessing>;
-  countRecent(clientKey: string, since: Date): Promise<number>;
-}
-
-/* ------------------------------------------------------------------ MongoDB */
-
-interface BlessingDoc {
-  name: string;
-  message: string;
-  createdAt: Date;
+interface StoredBlessing extends Blessing {
   /** Hashed visitor key, used only for rate limiting. Never sent to clients. */
   clientKey: string;
 }
 
-/**
- * One connection per server process, parked on `globalThis` so hot reloads
- * and warm serverless invocations reuse it.
- */
-const globalForStore = globalThis as typeof globalThis & {
-  _blessingsMongo?: Promise<Collection<BlessingDoc>>;
-  _blessingsQueue?: Promise<unknown>;
-};
-
-function mongoCollection(uri: string): Promise<Collection<BlessingDoc>> {
-  if (!globalForStore._blessingsMongo) {
-    globalForStore._blessingsMongo = (async () => {
-      // Short timeouts so an unreachable database (e.g. the host's IP not in
-      // Atlas → Network Access) shows an error in seconds, not 30s.
-      const client = await new MongoClient(uri, {
-        appName: "wedding-blessings",
-        serverSelectionTimeoutMS: 6000,
-        connectTimeoutMS: 6000,
-      }).connect();
-      const blessings = client
-        .db(process.env.MONGODB_DB || "wedding")
-        .collection<BlessingDoc>("blessings");
-      await Promise.all([
-        blessings.createIndex({ createdAt: -1 }),
-        blessings.createIndex({ clientKey: 1, createdAt: -1 }),
-      ]);
-      return blessings;
-    })().catch((error) => {
-      // Don't cache a failed connection: let the next request retry.
-      globalForStore._blessingsMongo = undefined;
-      throw error;
-    });
-  }
-  return globalForStore._blessingsMongo;
+interface Store {
+  readAll(): Promise<StoredBlessing[]>;
+  /** Adds one blessing without losing any posted at the same moment. */
+  append(entry: StoredBlessing): Promise<void>;
 }
 
-function mongoStore(uri: string): Store {
+function parseList(text: string): StoredBlessing[] {
+  const parsed: unknown = JSON.parse(text);
+  return Array.isArray(parsed) ? (parsed as StoredBlessing[]) : [];
+}
+
+/* ------------------------------------------------------------- Vercel Blob */
+
+const BLOB_PATH = "blessings/wall.json";
+
+function blobStore(): Store {
+  /** The list and its version tag (etag), or an empty list if none yet. */
+  async function load(): Promise<{ list: StoredBlessing[]; etag?: string }> {
+    // useCache: false reads the latest copy, never a stale CDN one.
+    const result = await get(BLOB_PATH, { access: "private", useCache: false });
+    if (!result || result.statusCode !== 200) return { list: [] };
+    const text = await new Response(result.stream).text();
+    return { list: parseList(text), etag: result.blob.etag };
+  }
+
   return {
-    async list(limit) {
-      const docs = await (await mongoCollection(uri))
-        .find({}, { projection: { clientKey: 0 } })
-        .sort({ createdAt: -1 })
-        .limit(limit)
-        .toArray();
-      return docs.map((doc) => ({
-        id: doc._id.toHexString(),
-        name: doc.name,
-        message: doc.message,
-        createdAt: doc.createdAt.toISOString(),
-      }));
+    async readAll() {
+      return (await load()).list;
     },
-    async add(name, message, clientKey) {
-      const createdAt = new Date();
-      const { insertedId } = await (await mongoCollection(uri)).insertOne({
-        name,
-        message,
-        createdAt,
-        clientKey,
-      });
-      return { id: insertedId.toHexString(), name, message, createdAt: createdAt.toISOString() };
-    },
-    async countRecent(clientKey, since) {
-      return (await mongoCollection(uri)).countDocuments({ clientKey, createdAt: { $gte: since } });
+    async append(entry) {
+      // Optimistic write: only replace the file if nobody changed it since we
+      // read it (ifMatch). If someone did, read again and retry.
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const { list, etag } = await load();
+        list.push(entry);
+        try {
+          await put(BLOB_PATH, JSON.stringify(list), {
+            access: "private",
+            contentType: "application/json",
+            addRandomSuffix: false,
+            cacheControlMaxAge: 60,
+            ...(etag ? { ifMatch: etag } : { allowOverwrite: false }),
+          });
+          return;
+        } catch (error) {
+          // Lost the race: another guest posted first (changed etag), or
+          // created the very first file a moment before us.
+          const raced =
+            error instanceof BlobPreconditionFailedError ||
+            (!etag && error instanceof Error && /already exists/i.test(error.message));
+          if (!raced) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 50 + Math.random() * 150));
+        }
+      }
+      throw new Error("Blessings wall is busy: too many simultaneous posts.");
     },
   };
 }
 
-/* --------------------------------------------------------------- JSON file */
-
-interface StoredBlessing extends Blessing {
-  clientKey: string;
-}
+/* ---------------------------------------------------------- File on disk */
 
 function fileStore(): Store {
   // The ignore comments stop the bundler from tracing (copying) the whole
@@ -122,84 +101,77 @@ function fileStore(): Store {
 
   async function readAll(): Promise<StoredBlessing[]> {
     try {
-      const parsed: unknown = JSON.parse(await readFile(FILE, "utf8"));
-      return Array.isArray(parsed) ? (parsed as StoredBlessing[]) : [];
+      return parseList(await readFile(FILE, "utf8"));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
       throw error;
     }
   }
 
-  /** Write to a temp file, then swap it in, so a crash never leaves half a file. */
-  async function writeAll(blessings: StoredBlessing[]): Promise<void> {
-    await mkdir(path.dirname(FILE), { recursive: true });
-    const temp = `${FILE}.${process.pid}.tmp`;
-    await writeFile(temp, `${JSON.stringify(blessings, null, 2)}\n`, "utf8");
-    await rename(temp, FILE);
-  }
-
-  /** One write at a time, so two guests posting together can't overwrite each other. */
-  function serialized<T>(task: () => Promise<T>): Promise<T> {
-    const run = (globalForStore._blessingsQueue ?? Promise.resolve()).then(task, task);
-    globalForStore._blessingsQueue = run.catch(() => undefined);
-    return run;
-  }
-
   return {
-    async list(limit) {
-      return (await readAll())
-        .slice(-limit)
-        .reverse()
-        .map(({ id, name, message, createdAt }) => ({ id, name, message, createdAt }));
-    },
-    async add(name, message, clientKey) {
-      const blessing: Blessing = {
-        id: randomUUID(),
-        name,
-        message,
-        createdAt: new Date().toISOString(),
-      };
+    readAll,
+    async append(entry) {
       await serialized(async () => {
         const all = await readAll();
-        all.push({ ...blessing, clientKey });
-        await writeAll(all);
+        all.push(entry);
+        // Temp file then rename, so a crash never leaves half a file.
+        await mkdir(path.dirname(FILE), { recursive: true });
+        const temp = `${FILE}.${process.pid}.tmp`;
+        await writeFile(temp, `${JSON.stringify(all, null, 2)}\n`, "utf8");
+        await rename(temp, FILE);
       });
-      return blessing;
-    },
-    async countRecent(clientKey, since) {
-      const from = since.getTime();
-      return (await readAll()).filter(
-        (entry) => entry.clientKey === clientKey && Date.parse(entry.createdAt) >= from,
-      ).length;
     },
   };
+}
+
+/**
+ * File writes run one at a time, so two guests posting together cannot
+ * overwrite each other. Parked on `globalThis` so hot reloads share it.
+ */
+const globalForStore = globalThis as typeof globalThis & { _blessingsQueue?: Promise<unknown> };
+
+function serialized<T>(task: () => Promise<T>): Promise<T> {
+  const run = (globalForStore._blessingsQueue ?? Promise.resolve()).then(task, task);
+  globalForStore._blessingsQueue = run.catch(() => undefined);
+  return run;
 }
 
 /* ------------------------------------------------------------------ Choice */
 
 function store(): Store {
-  const uri = process.env.MONGODB_URI?.trim();
-  if (uri) return mongoStore(uri);
+  if (process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) return blobStore();
   if (process.env.VERCEL) {
     // Fail loudly in the logs instead of silently losing every blessing.
     throw new Error(
-      "MONGODB_URI is not set. Vercel's disk is read-only, so the Blessings Wall needs MongoDB there: add MONGODB_URI in Vercel → Settings → Environment Variables and redeploy.",
+      "No Blob store connected. Vercel's disk is read-only, so the Blessings Wall needs Vercel Blob: Vercel → Storage → Create → Blob, connect it to this project, then redeploy.",
     );
   }
   return fileStore();
 }
 
 /** Newest first. */
-export function listBlessings(limit = 200): Promise<Blessing[]> {
-  return store().list(limit);
+export async function listBlessings(limit = 200): Promise<Blessing[]> {
+  return (await store().readAll())
+    .slice(-limit)
+    .reverse()
+    .map(({ id, name, message, createdAt }) => ({ id, name, message, createdAt }));
 }
 
-export function addBlessing(name: string, message: string, clientKey: string): Promise<Blessing> {
-  return store().add(name, message, clientKey);
+export async function addBlessing(
+  name: string,
+  message: string,
+  clientKey: string,
+): Promise<Blessing> {
+  const blessing: Blessing = { id: randomUUID(), name, message, createdAt: new Date().toISOString() };
+  await store().append({ ...blessing, clientKey });
+  return blessing;
 }
 
 /** Allows `limit` blessings per `windowSeconds` from one visitor key. */
 export async function allowPost(clientKey: string, limit = 5, windowSeconds = 600): Promise<boolean> {
-  const since = new Date(Date.now() - windowSeconds * 1000);
-  return (await store().countRecent(clientKey, since)) < limit;
+  const since = Date.now() - windowSeconds * 1000;
+  const recent = (await store().readAll()).filter(
+    (entry) => entry.clientKey === clientKey && Date.parse(entry.createdAt) >= since,
+  ).length;
+  return recent < limit;
 }
